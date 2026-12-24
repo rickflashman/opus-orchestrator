@@ -1,0 +1,92 @@
+# Opus orchestrator
+
+A prompt for Claude Code that adds a model routing rule to a project. Opus plans and controls the work. Haiku and Sonnet workers do the bounded tasks.
+
+The goal is lower cost. The rule decreases the Opus tokens, and most of all the Opus output tokens. The total token count can go up.
+
+## How it works
+
+| Role | Model | Effort | Task |
+|---|---|---|---|
+| Main session | Opus | (your setting) | Classifies, plans, writes briefs, talks to you, validates the results |
+| `haiku-worker` | Haiku | `low` | Read-only lookup: search, grep, file lists, short questions |
+| `sonnet-worker` | Sonnet | `medium` | Code, tests, debug, and docs work from a brief |
+| `keel-reviewer` | Opus | `high` | Fresh-context review of a Shared change or a release |
+
+The main session gives each bounded task to a worker. The worker reads the files, so the file text stays out of the Opus context. The reviewer gets only the diff, the ready card, the acceptance criteria, and the test results. It does not see the brief or a worker reply.
+
+## Files in this repository
+
+| File | Contents |
+|---|---|
+| `opus-orchestrator-v3.1.md` | The current prompt (V3.1, 2026-12-24). Use this file. |
+| `opus-orchestrator-v3.md` | The previous prompt (V3). Kept for reference. |
+
+## Requirements
+
+- Claude Code 2.1.354 or later. Earlier versions do not support Opus 5.6 and Sonnet 5.6.
+- A `CLAUDE.md` file whose first line is `@AGENTS.md`. The workers get `AGENTS.md` only through this import.
+- A KEEL project. A project is a KEEL project if `AGENTS.md` has an "Aligned to KEEL" line. The prompt refers to KEEL docs and terms.
+
+If the project is not a KEEL project, the prompt asks you to make a choice. You can set up KEEL first, or you can let Claude adapt the parts.
+
+## Install
+
+1. Open Claude Code in the root folder of your project.
+2. Paste the full contents of `opus-orchestrator-v3.1.md` into Claude Code. Do not save the file in your project.
+3. Read the plan. Claude checks the project first and changes nothing. The plan starts with "Orchestrator prompt V3.1".
+4. Reply with your OK.
+5. Read the report. It has at most 8 lines and lists the files, the added lines, and the skipped parts.
+
+## What the prompt adds
+
+- `.claude/agents/haiku-worker.md`
+- `.claude/agents/sonnet-worker.md`
+- `.claude/agents/keel-reviewer.md`
+- A block of orchestrator rules at the end of the "Claude-only notes" section of `CLAUDE.md`
+
+## What the prompt does not change
+
+- It does not overwrite a file that exists. If a file differs, Claude shows you the difference and asks.
+- It does not change `.claude/settings.json`, `.claude/settings.local.json`, `AGENTS.md`, or any code.
+- It does not add a part twice. You can run the prompt again safely.
+
+## Make sure that it works
+
+Do this check after the installation:
+
+1. Start 1 lookup with `haiku-worker`.
+2. Run `/tasks`. The row must show Haiku and the effort level `low`.
+3. Start 1 task with `sonnet-worker`.
+4. Run `/tasks`. The row must show Sonnet and the effort level `medium`.
+
+If a row shows a different model or level, a setting or your organization overrides the agent file. These settings can cause this:
+
+- `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`
+- An `availableModels` list without `haiku` or `sonnet`
+- A `deniedModels` list with a Haiku or Sonnet model
+- `CLAUDE_CODE_EFFORT_LEVEL`, which overrides the `effort` line of each agent file
+
+## Optional settings
+
+Claude tells you which of these 5 settings are missing from `.claude/settings.json`. Claude does not apply them. You decide.
+
+| Setting | Value | Reason |
+|---|---|---|
+| Default model | `opus` | The main session must run on Opus. |
+| `effortLevel` | `medium` | Makes the default level of Opus 5.6 explicit. |
+| `promptCacheTtl` | `1h` | The cache of the main session can expire while a worker runs for more than 5 minutes. |
+| `permissions.deny` | `Read(./.env)`, `Read(./.env.*)` | No agent can read `.env` files. |
+| `permissions.deny` | `Agent(Explore)`, `Agent(Plan)`, `Agent(general-purpose)`, `Agent(claude)`, `Agent(fork)` | These agents run on the main model (Opus). |
+
+A 1-hour cache write costs 2 times the input price. A 5-minute cache write costs 1.25 times the input price.
+
+## Upgrade from an earlier version
+
+Paste the V3.1 prompt into Claude Code again. Each installed part has a version mark. Claude compares each part with V3.1, shows you each difference, and asks before it replaces a part.
+
+Changes from V3 to V3.1:
+
+- New checks and optional settings for Opus 5.6 and Sonnet 5.6.
+- 2 changes in `sonnet-worker.md`: the `effort` line and the reply list.
+- The other parts have only a new version mark.
