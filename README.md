@@ -4,129 +4,122 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-1e6b3a)](LICENSE)
 [![Works with](https://img.shields.io/badge/works%20with-Claude%20Code-4f5b6b)](#install)
 
-A prompt for Claude Code that adds a model routing rule to a project. Opus plans and controls the work. Haiku and Sonnet workers do the bounded tasks.
+A prompt you paste into Claude Code once to set up model routing in a project. From then on, Opus plans and reviews the work, and cheaper Sonnet and Haiku workers do the rest.
 
-The goal is lower cost. The rule decreases the Opus tokens, and most of all the Opus output tokens. The total token count can go up.
+## Why I made this
 
-## Design goal
+Many Enterprise accounts pay per token and have no access to the Fable models. On those accounts Opus is the most capable model you can use, and also the most expensive. A session that does everything on Opus gets costly fast.
 
-Many Enterprise accounts pay for each token and cannot use the Fable models. On these accounts, Opus is the most capable model available, and Opus tokens have the highest price. A session that does all the work on Opus is expensive.
+This prompt keeps Opus for the work that needs it: the plan, the briefs for the workers, and the review. Sonnet and Haiku do everything else at a lower token price. The aim is a lower bill with the same code quality.
 
-The prompt is designed for this situation. Opus does only the tasks that need Opus: the plan, the briefs, and the review. Sonnet and Haiku have a lower token price, and they do the other tasks. The aim is a lower cost with the same code quality.
+One thing to know up front: the saving comes from using fewer Opus tokens, and above all fewer Opus *output* tokens. Your total token count can go up.
 
-You can also use the prompt on an account that has Fable or a subscription plan.
+It works just as well on an account that has Fable or a subscription plan.
 
 ## How it works
 
-| Role | Model | Effort | Task |
+| Role | Model | Effort | What it does |
 |---|---|---|---|
 | Main session | Opus | (your setting) | Classifies, plans, writes briefs, talks to you, validates the results |
 | `haiku-worker` | Haiku | `low` | Read-only lookup: search, grep, file lists, short questions |
-| `sonnet-worker` | Sonnet | `medium` | Code, tests, debug, and docs work from a brief |
+| `sonnet-worker` | Sonnet | `medium` | Code, tests, debugging, and docs work from a brief |
 | `keel-reviewer` | Opus | `high` | Fresh-context review of a Shared change or a release |
 
-The main session gives each bounded task to a worker. The worker reads the files, so the file text stays out of the Opus context. The reviewer gets only the diff, the ready card, the acceptance criteria, and the test results. It does not see the brief or a worker reply.
+The main session hands each bounded task to a worker. The worker reads the files itself, so the file text never lands in the Opus context.
 
-## Files in this repository
+The reviewer starts fresh on purpose. It gets only the diff, the ready card, the acceptance criteria, and the test results. It never sees the brief or a worker's reply, so nobody's explanation can talk it into approving.
 
-| File | Contents |
-|---|---|
-| `opus-orchestrator-v3.1.md` | The current prompt (V3.1, 2026-12-24). Use this file. |
-| `opus-orchestrator-v3.md` | The previous prompt (V3). Kept for reference. |
-| `LICENSE` | The MIT License text. |
+## What you need
 
-## Supported models
+- **Claude Code 2.1.271 or later** for Opus 5.5 and Sonnet 5.5, or **2.1.354 or later** for Opus 5.6 and Sonnet 5.6. Below 2.1.271, Claude Code silently ignores the `omitClaudeMd` line in `haiku-worker.md`. Below 2.1.354, it does not support the two 5.6 models.
+- **A `CLAUDE.md` whose first line is `@AGENTS.md`.** This import is the only way the workers get `AGENTS.md`. If it is missing, the prompt tells you, but does not add it for you.
 
-The prompt works with the 5.5 models and with the 5.6 models.
+The prompt works with both the 5.5 and the 5.6 models, and nothing in this README is specific to 5.6. The agent files use the aliases `opus`, `sonnet`, and `haiku` rather than a model version, and the effort levels they set (`low`, `medium`, `high`) exist on both. Claude Code maps each alias to a version your account can use. If your organization does not allow the 5.6 models, you get Opus 5.5 and Sonnet 5.5.
 
-- The agent files use the aliases `opus`, `sonnet`, and `haiku`. They do not name a model version.
-- Claude Code gives each alias a model version that your account can use. If your organization does not allow the 5.6 models, the main session and the workers use Opus 5.5 and Sonnet 5.5.
-- All effort levels in the agent files (`low`, `medium`, `high`) are available on the 5.5 models and on the 5.6 models.
-- No setting in this README is only for the 5.6 models.
-
-The `/tasks` check in "Make sure that it works" shows you the model of each worker.
-
-## Requirements
-
-- Claude Code 2.1.271 or later, if you use Opus 5.5 and Sonnet 5.5. Earlier versions ignore the `omitClaudeMd` line of `haiku-worker.md` and give no error.
-- Claude Code 2.1.354 or later, if you use Opus 5.6 and Sonnet 5.6. Earlier versions do not support these 2 models.
-- The prompt tells you if your version is below 2.1.354. This is a note, and the installation continues. If you use the 5.5 models, you can ignore the note.
-- A `CLAUDE.md` file whose first line is `@AGENTS.md`. The workers get `AGENTS.md` only through this import.
-
-## KEEL (optional)
-
-[KEEL](https://github.com/rickflashman/Keel) is a set of project docs and rules for work with a coding agent. The prompt gives the best result in a KEEL project, because some parts refer to KEEL docs and terms. A project is a KEEL project if `AGENTS.md` has an "Aligned to KEEL" line.
-
-You do not need KEEL. If the project is not a KEEL project, the prompt asks you to make a choice:
-
-- Set up KEEL first.
-- Let Claude adapt the parts. Claude shows you each line that names a KEEL doc or term, and its replacement. Claude waits for your OK.
+If your Claude Code version is below 2.1.354, the prompt mentions it. That is only a note, and the installation carries on. On the 5.5 models you can ignore it.
 
 ## Install
 
 1. Open Claude Code in the root folder of your project.
-2. Paste the full contents of `opus-orchestrator-v3.1.md` into Claude Code. Do not save the file in your project.
-3. Read the plan. Claude checks the project first and changes nothing. The plan starts with "Orchestrator prompt V3.1".
+2. Paste the full contents of [`opus-orchestrator-v3.1.md`](opus-orchestrator-v3.1.md) into Claude Code. Don't save the file in your project.
+3. Read the plan. Claude checks your project first and changes nothing yet. The plan starts with "Orchestrator prompt V3.1". If your project does not use KEEL, Claude asks you here how to handle that (see [KEEL](#keel-optional) below).
 4. Reply with your OK.
-5. Read the report. It has at most 8 lines and lists the files, the added lines, and the skipped parts.
+5. Read the report. It is at most 8 lines: the files created, the lines added, and anything skipped and why.
 
-## What the prompt adds
+## Check that it works
+
+After the installation, take a minute to confirm the workers run on the right models:
+
+1. Start one lookup with `haiku-worker`, then run `/tasks`. The row must show Haiku and the effort level `low`.
+2. Start one task with `sonnet-worker`, then run `/tasks`. The row must show Sonnet and the effort level `medium`.
+
+If a row shows a different model or level, a setting or your organization is overriding the agent file. The usual suspects:
+
+- `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`
+- An `availableModels` list without `haiku` or `sonnet`
+- A `deniedModels` list with a Haiku or Sonnet model
+- `CLAUDE_CODE_EFFORT_LEVEL`, which overrides the `effort` line of every agent file
+
+## What it changes in your project
+
+The prompt adds four things:
 
 - `.claude/agents/haiku-worker.md`
 - `.claude/agents/sonnet-worker.md`
 - `.claude/agents/keel-reviewer.md`
 - A block of orchestrator rules at the end of the "Claude-only notes" section of `CLAUDE.md`
 
-## What the prompt does not change
+And it is careful about everything else:
 
-- It does not overwrite a file that exists. If a file differs, Claude shows you the difference and asks.
-- It does not change `.claude/settings.json`, `.claude/settings.local.json`, `AGENTS.md`, or any code.
-- It does not add a part twice. You can run the prompt again safely.
-
-## Make sure that it works
-
-Do this check after the installation:
-
-1. Start 1 lookup with `haiku-worker`.
-2. Run `/tasks`. The row must show Haiku and the effort level `low`.
-3. Start 1 task with `sonnet-worker`.
-4. Run `/tasks`. The row must show Sonnet and the effort level `medium`.
-
-If a row shows a different model or level, a setting or your organization overrides the agent file. These settings can cause this:
-
-- `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`
-- An `availableModels` list without `haiku` or `sonnet`
-- A `deniedModels` list with a Haiku or Sonnet model
-- `CLAUDE_CODE_EFFORT_LEVEL`, which overrides the `effort` line of each agent file
+- It never overwrites a file that exists. If a file differs, Claude shows you the difference and asks.
+- It does not touch `.claude/settings.json`, `.claude/settings.local.json`, `AGENTS.md`, or any code.
+- It never adds a part twice, so it is safe to run again.
 
 ## Optional settings
 
-Claude tells you which of these 5 settings are missing from `.claude/settings.json`. Claude does not apply them. You decide.
+After the install, Claude tells you which of these five settings are missing from `.claude/settings.json`. It does not apply them. That is your call.
 
-| Setting | Value | Reason |
+| Setting | Value | Why |
 |---|---|---|
 | Default model | `opus` | The main session must run on Opus. |
 | `effortLevel` | `medium` | Makes the default level of Opus 5.5 and Opus 5.6 explicit. |
-| `promptCacheTtl` | `1h` | The cache of the main session can expire while a worker runs for more than 5 minutes. |
+| `promptCacheTtl` | `1h` | The main session's cache can expire while a worker runs for more than 5 minutes. |
 | `permissions.deny` | `Read(./.env)`, `Read(./.env.*)` | No agent can read `.env` files. |
-| `permissions.deny` | `Agent(Explore)`, `Agent(Plan)`, `Agent(general-purpose)`, `Agent(claude)`, `Agent(fork)` | These agents run on the main model (Opus). |
+| `permissions.deny` | `Agent(Explore)`, `Agent(Plan)`, `Agent(general-purpose)`, `Agent(claude)`, `Agent(fork)` | These built-in agents run on the main model (Opus). |
 
-A 1-hour cache write costs 2 times the input price. A 5-minute cache write costs 1.25 times the input price.
+A note on `promptCacheTtl`: a 1-hour cache write costs 2 times the input price, where a 5-minute write costs 1.25 times.
 
-## Upgrade from an earlier version
+## KEEL (optional)
 
-Paste the V3.1 prompt into Claude Code again. Each installed part has a version mark. Claude compares each part with V3.1, shows you each difference, and asks before it replaces a part.
+[KEEL](https://github.com/rickflashman/Keel) is a set of project docs and rules for working with a coding agent. The prompt feels most at home in a KEEL project, because some parts refer to KEEL docs and terms. A project counts as a KEEL project when `AGENTS.md` has an "Aligned to KEEL" line.
 
-Changes from V3 to V3.1:
+You don't need KEEL. If your project isn't a KEEL project, the prompt gives you a choice:
+
+- **Set up KEEL first.**
+- **Let Claude adapt the parts.** Claude shows you each line that names a KEEL doc or term, together with its replacement, and waits for your OK. In this case Claude writes `keel-reviewer.md` only after you tell it what the review checklist is.
+
+## Upgrading from an earlier version
+
+Paste the V3.1 prompt into Claude Code again. Every installed part carries a version mark, so Claude can compare each one with V3.1, show you the differences, and ask before it replaces anything.
+
+What changed from V3 to V3.1:
 
 - New checks and optional settings for Opus 5.6 and Sonnet 5.6.
-- 2 changes in `sonnet-worker.md`: the `effort` line and the reply list.
-- The other parts have only a new version mark.
+- Two changes in `sonnet-worker.md`: the `effort` line and the reply list.
+- The other parts only have a new version mark.
+
+## Files in this repository
+
+| File | Contents |
+|---|---|
+| `opus-orchestrator-v3.1.md` | The current prompt (V3.1, 2026-12-24). This is the one to use. |
+| `opus-orchestrator-v3.md` | The previous prompt (V3), kept for reference. |
+| `LICENSE` | The MIT License text. |
 
 ## Feedback
 
-Feedback is welcome. If you find a problem or have an idea, open an [issue](https://github.com/rickflashman/opus-orchestrator/issues).
+I'd love to hear how this works for you. If you hit a problem or have an idea, please open an [issue](https://github.com/rickflashman/opus-orchestrator/issues).
 
 ## License
 
-This repository uses the MIT License. You can use, copy, change, and share the prompt. Keep the copyright notice and the license text in each copy. See the [LICENSE](LICENSE) file for the full text.
+MIT. You can use, copy, change, and share the prompt. Just keep the copyright notice and the license text in each copy. The [LICENSE](LICENSE) file has the full text.
