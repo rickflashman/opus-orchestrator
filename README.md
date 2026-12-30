@@ -1,4 +1,4 @@
-# Opus orchestrator
+# Opus Orchestrator
 
 [![Version](https://img.shields.io/badge/version-3.1-1f4e8c)](opus-orchestrator-v3.1.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1e6b3a)](LICENSE)
