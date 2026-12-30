@@ -31,9 +31,15 @@ The main session gives each bounded task to a worker. The worker reads the files
 
 - Claude Code 2.1.354 or later. Earlier versions do not support Opus 5.6 and Sonnet 5.6.
 - A `CLAUDE.md` file whose first line is `@AGENTS.md`. The workers get `AGENTS.md` only through this import.
-- A KEEL project. A project is a KEEL project if `AGENTS.md` has an "Aligned to KEEL" line. The prompt refers to KEEL docs and terms.
 
-If the project is not a KEEL project, the prompt asks you to make a choice. You can set up KEEL first, or you can let Claude adapt the parts.
+## KEEL (optional)
+
+[KEEL](https://github.com/rickflashman/Keel) is a set of project docs and rules for work with a coding agent. The prompt gives the best result in a KEEL project, because some parts refer to KEEL docs and terms. A project is a KEEL project if `AGENTS.md` has an "Aligned to KEEL" line.
+
+You do not need KEEL. If the project is not a KEEL project, the prompt asks you to make a choice:
+
+- Set up KEEL first.
+- Let Claude adapt the parts. Claude shows you each line that names a KEEL doc or term, and its replacement. Claude waits for your OK.
 
 ## Install
 
@@ -95,6 +101,10 @@ Changes from V3 to V3.1:
 - New checks and optional settings for Opus 5.6 and Sonnet 5.6.
 - 2 changes in `sonnet-worker.md`: the `effort` line and the reply list.
 - The other parts have only a new version mark.
+
+## Feedback
+
+Feedback is welcome. If you find a problem or have an idea, open an [issue](https://github.com/rickflashman/opus-orchestrator/issues).
 
 ## License
 
