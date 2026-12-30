@@ -1,6 +1,6 @@
 # Opus Orchestrator
 
-[![Version](https://img.shields.io/badge/version-3.1-1f4e8c)](opus-orchestrator-v3.1.md)
+[![Version](https://img.shields.io/badge/version-3.1-1f4e8c)](https://github.com/rickflashman/opus-orchestrator/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1e6b3a)](LICENSE)
 [![Works with](https://img.shields.io/badge/works%20with-Claude%20Code-4f5b6b)](#install)
 
