@@ -1,5 +1,9 @@
 # Opus orchestrator
 
+[![Version](https://img.shields.io/badge/version-3.1-1f4e8c)](opus-orchestrator-v3.1.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1e6b3a)](LICENSE)
+[![Works with](https://img.shields.io/badge/works%20with-Claude%20Code-4f5b6b)](#install)
+
 A prompt for Claude Code that adds a model routing rule to a project. Opus plans and controls the work. Haiku and Sonnet workers do the bounded tasks.
 
 The goal is lower cost. The rule decreases the Opus tokens, and most of all the Opus output tokens. The total token count can go up.
