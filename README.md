@@ -27,9 +27,22 @@ The main session gives each bounded task to a worker. The worker reads the files
 | `opus-orchestrator-v3.md` | The previous prompt (V3). Kept for reference. |
 | `LICENSE` | The MIT License text. |
 
+## Supported models
+
+The prompt works with the 5.5 models and with the 5.6 models.
+
+- The agent files use the aliases `opus`, `sonnet`, and `haiku`. They do not name a model version.
+- Claude Code gives each alias a model version that your account can use. If your organization does not allow the 5.6 models, the main session and the workers use Opus 5.5 and Sonnet 5.5.
+- All effort levels in the agent files (`low`, `medium`, `high`) are available on the 5.5 models and on the 5.6 models.
+- No setting in this README is only for the 5.6 models.
+
+The `/tasks` check in "Make sure that it works" shows you the model of each worker.
+
 ## Requirements
 
-- Claude Code 2.1.354 or later. Earlier versions do not support Opus 5.6 and Sonnet 5.6.
+- Claude Code 2.1.271 or later, if you use Opus 5.5 and Sonnet 5.5. Earlier versions ignore the `omitClaudeMd` line of `haiku-worker.md` and give no error.
+- Claude Code 2.1.354 or later, if you use Opus 5.6 and Sonnet 5.6. Earlier versions do not support these 2 models.
+- The prompt tells you if your version is below 2.1.354. This is a note, and the installation continues. If you use the 5.5 models, you can ignore the note.
 - A `CLAUDE.md` file whose first line is `@AGENTS.md`. The workers get `AGENTS.md` only through this import.
 
 ## KEEL (optional)
@@ -85,7 +98,7 @@ Claude tells you which of these 5 settings are missing from `.claude/settings.js
 | Setting | Value | Reason |
 |---|---|---|
 | Default model | `opus` | The main session must run on Opus. |
-| `effortLevel` | `medium` | Makes the default level of Opus 5.6 explicit. |
+| `effortLevel` | `medium` | Makes the default level of Opus 5.5 and Opus 5.6 explicit. |
 | `promptCacheTtl` | `1h` | The cache of the main session can expire while a worker runs for more than 5 minutes. |
 | `permissions.deny` | `Read(./.env)`, `Read(./.env.*)` | No agent can read `.env` files. |
 | `permissions.deny` | `Agent(Explore)`, `Agent(Plan)`, `Agent(general-purpose)`, `Agent(claude)`, `Agent(fork)` | These agents run on the main model (Opus). |
