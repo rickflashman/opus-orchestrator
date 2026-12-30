@@ -8,6 +8,14 @@ A prompt for Claude Code that adds a model routing rule to a project. Opus plans
 
 The goal is lower cost. The rule decreases the Opus tokens, and most of all the Opus output tokens. The total token count can go up.
 
+## Design goal
+
+Many Enterprise accounts pay for each token and cannot use the Fable models. On these accounts, Opus is the most capable model available, and Opus tokens have the highest price. A session that does all the work on Opus is expensive.
+
+The prompt is designed for this situation. Opus does only the tasks that need Opus: the plan, the briefs, and the review. Sonnet and Haiku have a lower token price, and they do the other tasks. The aim is a lower cost with the same code quality.
+
+You can also use the prompt on an account that has Fable or a subscription plan.
+
 ## How it works
 
 | Role | Model | Effort | Task |
