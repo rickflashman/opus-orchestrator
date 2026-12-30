@@ -21,6 +21,7 @@ The main session gives each bounded task to a worker. The worker reads the files
 |---|---|
 | `opus-orchestrator-v3.1.md` | The current prompt (V3.1, 2026-12-24). Use this file. |
 | `opus-orchestrator-v3.md` | The previous prompt (V3). Kept for reference. |
+| `LICENSE` | The MIT License text. |
 
 ## Requirements
 
@@ -90,3 +91,7 @@ Changes from V3 to V3.1:
 - New checks and optional settings for Opus 5.6 and Sonnet 5.6.
 - 2 changes in `sonnet-worker.md`: the `effort` line and the reply list.
 - The other parts have only a new version mark.
+
+## License
+
+This repository uses the MIT License. You can use, copy, change, and share the prompt. Keep the copyright notice and the license text in each copy. See the [LICENSE](LICENSE) file for the full text.
